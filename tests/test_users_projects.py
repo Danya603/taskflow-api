@@ -92,3 +92,86 @@ def test_project_crud():
     )
 
     assert delete_response.status_code == 204
+
+def test_project_deletion_cascades_to_tasks_and_comments():
+    # Создаём пользователя
+    user_response = client.post(
+        "/v1/users",
+        json={
+            "email": f"{uuid4().hex}@example.com",
+            "display_name": "Cascade Test User",
+            "role": "operator",
+        },
+    )
+
+    assert user_response.status_code == 201
+    user_id = user_response.json()["id"]
+
+    # Создаём проект
+    project_response = client.post(
+        "/v1/projects",
+        json={
+            "name": f"Cascade Test Project {uuid4().hex[:8]}",
+            "description": "Project for cascade deletion test",
+        },
+    )
+
+    assert project_response.status_code == 201
+    project_id = project_response.json()["id"]
+
+    # Создаём задачу внутри проекта
+    task_response = client.post(
+        "/v1/tasks",
+        json={
+            "project_id": project_id,
+            "title": "Cascade Test Task",
+            "description": "Task for cascade deletion test",
+            "status": "open",
+            "priority": "low",
+        },
+    )
+
+    assert task_response.status_code == 201
+    task_id = task_response.json()["id"]
+
+    # Создаём комментарий к задаче
+    comment_response = client.post(
+        "/v1/comments",
+        json={
+            "task_id": task_id,
+            "author_id": user_id,
+            "body": "Comment for cascade deletion test",
+        },
+    )
+
+    assert comment_response.status_code == 201
+    comment_id = comment_response.json()["id"]
+
+    # Удаляем проект
+    delete_response = client.delete(
+        f"/v1/projects/{project_id}"
+    )
+
+    assert delete_response.status_code == 204
+
+    # Проверяем, что задача удалена вместе с проектом
+    task_check_response = client.get(
+        f"/v1/tasks/{task_id}"
+    )
+
+    assert task_check_response.status_code == 404
+
+    # Проверяем, что комментарий удалён вместе с задачей
+    comment_check_response = client.get(
+        f"/v1/comments/{comment_id}"
+    )
+
+    assert comment_check_response.status_code == 404
+
+    # Удаляем пользователя
+    user_delete_response = client.delete(
+        f"/v1/users/{user_id}"
+    )
+
+    assert user_delete_response.status_code == 204
+
