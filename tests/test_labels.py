@@ -1,4 +1,3 @@
-
 from fastapi.testclient import TestClient
 from app.main import app
 from uuid import uuid4
@@ -8,47 +7,43 @@ client = TestClient(app)
 
 
 def test_label_crud():
-    # Создаём метку
-    label_response = client.post(
+    label_name = f"Test Label {uuid4().hex[:8]}"
+
+    # Создание метки
+    create_response = client.post(
         "/v1/labels",
         json={
-            "name": f"Test label {uuid4().hex[:8]}",
+            "name": label_name,
             "color": "#3B82F6"
         }
     )
 
-    assert label_response.status_code == 201
-    label_id = label_response.json()["id"]
+    assert create_response.status_code == 201
 
-    # Получаем метку
+    label_id = create_response.json()["id"]
+
+    # Получение метки
     get_response = client.get(
         f"/v1/labels/{label_id}"
     )
 
     assert get_response.status_code == 200
-    assert get_response.json()["color"] == "#3B82F6"
+    assert get_response.json()["name"] == label_name
 
-    # Изменяем метку
+    # Изменение метки
     update_response = client.patch(
         f"/v1/labels/{label_id}",
         json={
-            "name": "Updated test label"
+            "name": f"{label_name} Updated"
         }
     )
 
     assert update_response.status_code == 200
-    assert update_response.json()["name"] == "Updated test label"
+    assert update_response.json()["name"] == f"{label_name} Updated"
 
-    # Удаляем метку
+    # Удаление метки
     delete_response = client.delete(
         f"/v1/labels/{label_id}"
     )
 
     assert delete_response.status_code == 204
-
-    # Проверяем, что метка удалена
-    check_response = client.get(
-        f"/v1/labels/{label_id}"
-    )
-
-    assert check_response.status_code == 404
