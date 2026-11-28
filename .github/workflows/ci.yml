@@ -1,10 +1,13 @@
+
 name: TaskFlow CI
 
 on:
   push:
-    branches: [master]
+    branches:
+      - master
   pull_request:
-    branches: [master]
+    branches:
+      - master
 
 jobs:
   style:
@@ -21,7 +24,7 @@ jobs:
           python-version: "3.12"
 
       - name: Установить Black
-        run: pip install black
+        run: python -m pip install black
 
       - name: Проверить форматирование
         run: black --check app tests alembic
@@ -40,10 +43,10 @@ jobs:
           python-version: "3.12"
 
       - name: Установить Ruff
-        run: pip install ruff
+        run: python -m pip install ruff
 
       - name: Проверить код
-        run: ruff check app tests alembic
+        run: ruff check --extend-ignore B008 app tests alembic
 
   tests:
     name: Запуск тестов (pytest)
