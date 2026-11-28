@@ -1,4 +1,3 @@
-
 from datetime import datetime
 
 from sqlalchemy import (
@@ -26,12 +25,8 @@ class User(Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    email: Mapped[str] = mapped_column(
-        String(255), unique=True, nullable=False
-    )
-    display_name: Mapped[str] = mapped_column(
-        String(255), nullable=False
-    )
+    email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    display_name: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[str] = mapped_column(
         String(32), nullable=False, server_default="operator"
     )
@@ -41,24 +36,16 @@ class User(Base):
         server_default=func.now(),
     )
 
-    tasks: Mapped[list["Task"]] = relationship(
-        back_populates="assignee"
-    )
-    comments: Mapped[list["Comment"]] = relationship(
-        back_populates="author"
-    )
+    tasks: Mapped[list["Task"]] = relationship(back_populates="assignee")
+    comments: Mapped[list["Comment"]] = relationship(back_populates="author")
 
 
 class Project(Base):
     __tablename__ = "projects"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    name: Mapped[str] = mapped_column(
-        String(200), nullable=False
-    )
-    description: Mapped[str] = mapped_column(
-        Text, nullable=False, default=""
-    )
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -82,16 +69,12 @@ class Label(Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    name: Mapped[str] = mapped_column(
-        String(64), unique=True, nullable=False
-    )
+    name: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
     color: Mapped[str] = mapped_column(
         String(7), nullable=False, server_default="#6b7280"
     )
 
-    tasks: Mapped[list["Task"]] = relationship(
-        back_populates="label"
-    )
+    tasks: Mapped[list["Task"]] = relationship(back_populates="label")
 
 
 class Task(Base):
@@ -123,12 +106,8 @@ class Task(Base):
         nullable=True,
     )
 
-    title: Mapped[str] = mapped_column(
-        String(200), nullable=False
-    )
-    description: Mapped[str] = mapped_column(
-        Text, nullable=False, default=""
-    )
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     status: Mapped[str] = mapped_column(
         String(32), nullable=False, server_default="open"
     )
@@ -148,15 +127,9 @@ class Task(Base):
         onupdate=func.now(),
     )
 
-    project: Mapped["Project"] = relationship(
-        back_populates="tasks"
-    )
-    assignee: Mapped["User | None"] = relationship(
-        back_populates="tasks"
-    )
-    label: Mapped["Label | None"] = relationship(
-        back_populates="tasks"
-    )
+    project: Mapped["Project"] = relationship(back_populates="tasks")
+    assignee: Mapped["User | None"] = relationship(back_populates="tasks")
+    label: Mapped["Label | None"] = relationship(back_populates="tasks")
     comments: Mapped[list["Comment"]] = relationship(
         back_populates="task",
         cascade="all, delete-orphan",
@@ -184,18 +157,12 @@ class Comment(Base):
         nullable=False,
     )
 
-    body: Mapped[str] = mapped_column(
-        Text, nullable=False
-    )
+    body: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
         server_default=func.now(),
     )
 
-    task: Mapped["Task"] = relationship(
-        back_populates="comments"
-    )
-    author: Mapped["User"] = relationship(
-        back_populates="comments"
-    )
+    task: Mapped["Task"] = relationship(back_populates="comments")
+    author: Mapped["User"] = relationship(back_populates="comments")

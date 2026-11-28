@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -8,7 +7,6 @@ from app import crud
 from app.database import get_db
 from app.models import User
 from app.schemas import UserCreate, UserRead, UserUpdate
-
 
 router = APIRouter(
     prefix="/v1/users",
@@ -25,9 +23,7 @@ def create_user(
     data: UserCreate,
     db: Session = Depends(get_db),
 ):
-    existing_user = db.scalar(
-        select(User).where(User.email == data.email)
-    )
+    existing_user = db.scalar(select(User).where(User.email == data.email))
 
     if existing_user:
         raise HTTPException(

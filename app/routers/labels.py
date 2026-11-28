@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -6,7 +5,6 @@ from app import crud
 from app.database import get_db
 from app.models import Label
 from app.schemas import LabelCreate, LabelRead, LabelUpdate
-
 
 router = APIRouter(
     prefix="/v1/labels",

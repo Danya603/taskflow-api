@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from typing import Literal
 
@@ -13,6 +12,7 @@ class BaseSchema(BaseModel):
 # --------------------
 # USERS
 # --------------------
+
 
 class UserCreate(BaseSchema):
     email: str = Field(
@@ -51,6 +51,7 @@ class UserRead(BaseSchema):
 # PROJECTS
 # --------------------
 
+
 class ProjectCreate(BaseSchema):
     name: str = Field(min_length=1, max_length=200)
     description: str = ""
@@ -75,6 +76,7 @@ class ProjectRead(BaseSchema):
 # --------------------
 # LABELS
 # --------------------
+
 
 class LabelCreate(BaseSchema):
     name: str = Field(min_length=1, max_length=64)
@@ -105,6 +107,7 @@ class LabelRead(BaseSchema):
 # --------------------
 # TASKS
 # --------------------
+
 
 class TaskCreate(BaseSchema):
     project_id: int
@@ -152,6 +155,7 @@ class TaskRead(BaseSchema):
 # --------------------
 # COMMENTS
 # --------------------
+
 
 class CommentCreate(BaseSchema):
     task_id: int

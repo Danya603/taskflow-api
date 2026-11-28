@@ -1,8 +1,8 @@
-
-from fastapi.testclient import TestClient
-from app.main import app
 from uuid import uuid4
 
+from fastapi.testclient import TestClient
+
+from app.main import app
 
 client = TestClient(app)
 
@@ -13,11 +13,7 @@ def test_user_crud():
     # Создание пользователя
     create_response = client.post(
         "/v1/users",
-        json={
-            "email": email,
-            "display_name": "Test User",
-            "role": "operator"
-        }
+        json={"email": email, "display_name": "Test User", "role": "operator"},
     )
 
     assert create_response.status_code == 201
@@ -25,28 +21,21 @@ def test_user_crud():
     user_id = create_response.json()["id"]
 
     # Получение пользователя
-    get_response = client.get(
-        f"/v1/users/{user_id}"
-    )
+    get_response = client.get(f"/v1/users/{user_id}")
 
     assert get_response.status_code == 200
     assert get_response.json()["email"] == email
 
     # Изменение пользователя
     update_response = client.patch(
-        f"/v1/users/{user_id}",
-        json={
-            "display_name": "Updated Test User"
-        }
+        f"/v1/users/{user_id}", json={"display_name": "Updated Test User"}
     )
 
     assert update_response.status_code == 200
     assert update_response.json()["display_name"] == "Updated Test User"
 
     # Удаление пользователя
-    delete_response = client.delete(
-        f"/v1/users/{user_id}"
-    )
+    delete_response = client.delete(f"/v1/users/{user_id}")
 
     assert delete_response.status_code == 204
 
@@ -57,10 +46,7 @@ def test_project_crud():
     # Создание проекта
     create_response = client.post(
         "/v1/projects",
-        json={
-            "name": project_name,
-            "description": "Project for automated testing"
-        }
+        json={"name": project_name, "description": "Project for automated testing"},
     )
 
     assert create_response.status_code == 201
@@ -68,30 +54,24 @@ def test_project_crud():
     project_id = create_response.json()["id"]
 
     # Получение проекта
-    get_response = client.get(
-        f"/v1/projects/{project_id}"
-    )
+    get_response = client.get(f"/v1/projects/{project_id}")
 
     assert get_response.status_code == 200
     assert get_response.json()["name"] == project_name
 
     # Изменение проекта
     update_response = client.patch(
-        f"/v1/projects/{project_id}",
-        json={
-            "name": f"{project_name} Updated"
-        }
+        f"/v1/projects/{project_id}", json={"name": f"{project_name} Updated"}
     )
 
     assert update_response.status_code == 200
     assert update_response.json()["name"] == f"{project_name} Updated"
 
     # Удаление проекта
-    delete_response = client.delete(
-        f"/v1/projects/{project_id}"
-    )
+    delete_response = client.delete(f"/v1/projects/{project_id}")
 
     assert delete_response.status_code == 204
+
 
 def test_project_deletion_cascades_to_tasks_and_comments():
     # Создаём пользователя
@@ -148,30 +128,21 @@ def test_project_deletion_cascades_to_tasks_and_comments():
     comment_id = comment_response.json()["id"]
 
     # Удаляем проект
-    delete_response = client.delete(
-        f"/v1/projects/{project_id}"
-    )
+    delete_response = client.delete(f"/v1/projects/{project_id}")
 
     assert delete_response.status_code == 204
 
     # Проверяем, что задача удалена вместе с проектом
-    task_check_response = client.get(
-        f"/v1/tasks/{task_id}"
-    )
+    task_check_response = client.get(f"/v1/tasks/{task_id}")
 
     assert task_check_response.status_code == 404
 
     # Проверяем, что комментарий удалён вместе с задачей
-    comment_check_response = client.get(
-        f"/v1/comments/{comment_id}"
-    )
+    comment_check_response = client.get(f"/v1/comments/{comment_id}")
 
     assert comment_check_response.status_code == 404
 
     # Удаляем пользователя
-    user_delete_response = client.delete(
-        f"/v1/users/{user_id}"
-    )
+    user_delete_response = client.delete(f"/v1/users/{user_id}")
 
     assert user_delete_response.status_code == 204
-

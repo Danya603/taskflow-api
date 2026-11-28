@@ -1,7 +1,8 @@
-from fastapi.testclient import TestClient
-from app.main import app
 from uuid import uuid4
 
+from fastapi.testclient import TestClient
+
+from app.main import app
 
 client = TestClient(app)
 
@@ -12,8 +13,8 @@ def test_task_crud():
         "/v1/projects",
         json={
             "name": f"Test project {uuid4().hex[:8]}",
-            "description": "Project for automated tests"
-        }
+            "description": "Project for automated tests",
+        },
     )
 
     assert project_response.status_code == 201
@@ -28,8 +29,8 @@ def test_task_crud():
             "title": "Test task",
             "description": "Task for automated tests",
             "status": "open",
-            "priority": "low"
-        }
+            "priority": "low",
+        },
     )
 
     assert task_response.status_code == 201
@@ -44,10 +45,7 @@ def test_task_crud():
 
     # Изменяем задачу
     update_response = client.patch(
-        f"/v1/tasks/{task_id}",
-        json={
-            "title": "Updated test task"
-        }
+        f"/v1/tasks/{task_id}", json={"title": "Updated test task"}
     )
 
     assert update_response.status_code == 200
@@ -64,9 +62,7 @@ def test_task_crud():
     assert check_response.status_code == 404
 
     # Удаляем проект, созданный для теста
-    project_delete_response = client.delete(
-        f"/v1/projects/{project_id}"
-    )
+    project_delete_response = client.delete(f"/v1/projects/{project_id}")
 
     assert project_delete_response.status_code == 204
 
@@ -98,8 +94,8 @@ def test_tasks_filter_by_status_and_priority():
         "/v1/projects",
         json={
             "name": f"Filter Test Project {uuid4().hex[:8]}",
-            "description": "Project for task filtering test"
-        }
+            "description": "Project for task filtering test",
+        },
     )
 
     assert project_response.status_code == 201
@@ -114,8 +110,8 @@ def test_tasks_filter_by_status_and_priority():
             "title": "Open Low Task",
             "description": "Test task",
             "status": "open",
-            "priority": "low"
-        }
+            "priority": "low",
+        },
     )
 
     assert task_response.status_code == 201
@@ -123,32 +119,19 @@ def test_tasks_filter_by_status_and_priority():
     task_id = task_response.json()["id"]
 
     # Получаем задачи с фильтрами
-    response = client.get(
-        "/v1/tasks",
-        params={
-            "status": "open",
-            "priority": "low"
-        }
-    )
+    response = client.get("/v1/tasks", params={"status": "open", "priority": "low"})
 
     assert response.status_code == 200
 
     tasks = response.json()
 
-    assert any(
-        task["id"] == task_id
-        for task in tasks
-    )
+    assert any(task["id"] == task_id for task in tasks)
 
     # Удаляем тестовые данные
-    delete_task_response = client.delete(
-        f"/v1/tasks/{task_id}"
-    )
+    delete_task_response = client.delete(f"/v1/tasks/{task_id}")
 
     assert delete_task_response.status_code == 204
 
-    delete_project_response = client.delete(
-        f"/v1/projects/{project_id}"
-    )
+    delete_project_response = client.delete(f"/v1/projects/{project_id}")
 
     assert delete_project_response.status_code == 204

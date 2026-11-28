@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -6,7 +5,6 @@ from app import crud
 from app.database import get_db
 from app.models import Comment, Task, User
 from app.schemas import CommentCreate, CommentRead, CommentUpdate
-
 
 router = APIRouter(
     prefix="/v1/comments",

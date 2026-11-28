@@ -1,15 +1,14 @@
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.database import engine
-from app.routers.users import router as users_router
+from app.routers import labels
+from app.routers.comments import router as comments_router
 from app.routers.projects import router as projects_router
 from app.routers.tasks import router as tasks_router
-from app.routers.comments import router as comments_router
-from app.routers import labels
-
+from app.routers.users import router as users_router
 
 app = FastAPI(
     title="TaskFlow API",
@@ -49,13 +48,10 @@ def health_check():
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
 
-        return {
-            "status": "ok",
-            "database": "connected"
-        }
+        return {"status": "ok", "database": "connected"}
 
-    except Exception:
+    except SQLAlchemyError:
         raise HTTPException(
             status_code=503,
-            detail="Database connection failed"
+            detail="Database connection failed",
         )

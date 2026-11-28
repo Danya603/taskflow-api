@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
@@ -6,7 +5,6 @@ from app import crud
 from app.database import get_db
 from app.models import Task
 from app.schemas import TaskCreate, TaskRead, TaskUpdate
-
 
 router = APIRouter(
     prefix="/v1/tasks",
@@ -20,7 +18,6 @@ def create_task(
     db: Session = Depends(get_db),
 ):
     return crud.create_item(db, Task, data.model_dump())
-
 
 
 @router.get("", response_model=list[TaskRead])

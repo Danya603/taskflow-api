@@ -1,4 +1,3 @@
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -21,11 +20,7 @@ def get_items(
     skip: int = 0,
     limit: int = 100,
 ):
-    statement = (
-        select(model)
-        .offset(skip)
-        .limit(limit)
-    )
+    statement = select(model).offset(skip).limit(limit)
 
     return list(db.scalars(statement).all())
 
