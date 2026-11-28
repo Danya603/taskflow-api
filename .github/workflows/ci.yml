@@ -69,6 +69,7 @@ jobs:
 
     env:
       DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/taskflow_test
+      PYTHONPATH: .
 
     steps:
       - name: Получить код
@@ -88,4 +89,4 @@ jobs:
         run: alembic upgrade head
 
       - name: Запустить тесты
-        run: pytest -q
+        run: python -m pytest -q
